@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stripes or blur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="band">
+<h1>Stripes or blur: the angle between projected B and the SAR track decides</h1>
+<p class="lead">How ionospheric scintillation from equatorial plasma bubbles shows up in a SAR image depends on the viewing geometry. Load a scene from its metadata, or explore example passes; the swaths are coloured by the expected regime as a function of the look angle. Drag to rotate the globe.</p>
+</header>
+
+<div class="grid">
+  <div id="view">
+    <div class="hint">drag: rotate · wheel: zoom</div>
+    <div class="cbar">
+      <div>Fresnel scales crossed during the synthetic aperture, n = L<sub>s</sub>·|sin ψ| / r<sub>F</sub></div>
+      <div class="g"></div>
+      <div class="t"><span>≤ 1 sharp stripes</span><span>2</span><span>4</span><span>≥ 8 blur</span></div>
+      <div class="keys"><span><i style="border-top:2px dashed #e08a00"></i>magnetic equator</span><span><i style="border-top:2px solid #9aa1ae"></i>field lines</span><span><i style="border-top:2px solid #7b2fb0"></i>bubble flux tubes</span><span><i style="border-top:3px solid #b5179e"></i>chosen scene</span></div>
+    </div>
+  </div>
+  <aside>
+    <div class="mode" role="group" aria-label="Mode">
+      <button type="button" id="m-scene" aria-pressed="true">Scene</button>
+      <button type="button" id="m-examples" aria-pressed="false">Examples</button>
+    </div>
+
+    <div class="panel" id="p-scene">
+      <div class="ctl"><div class="lbl">Scene metadata (JSON)</div>
+        <textarea id="sj" rows="12" spellcheck="false" aria-label="Scene metadata in JSON"></textarea></div>
+      <div class="seg">
+        <button type="button" id="sj-apply">Apply</button>
+        <label class="tg" for="sj-file">Open file…</label><input type="file" id="sj-file" accept=".json,application/json" hidden>
+        <button type="button" id="sj-example">Example scene</button>
+        <button type="button" id="sj-zoom">Zoom to scene</button>
+      </div>
+      <p id="sj-err" class="err" role="alert"></p>
+      <p id="sc-info" class="note"></p>
+      <details><summary>JSON fields</summary>
+        <p class="note">Required: <code>center.lat</code>, <code>center.lon</code>, <code>pass</code> (ascending / descending), <code>look_side</code> (right / left), <code>off_nadir_deg</code> or <code>incidence_deg</code>. Optional: <code>altitude_km</code>, <code>orbit_inclination_deg</code>, <code>date</code> (IGRF epoch), <code>heading_deg</code> (compared with the computed heading), <code>size_px</code> and <code>spacing_m</code> (footprint), <code>wavelength_m</code> and <code>antenna_azimuth_m</code> (L<sub>s</sub>), <code>screen_height_km</code>, <code>dec_inc_deg</code> (imposed D and I, extra row in the table). The satellite is put on a circular orbit, Earth rotation included, so that its line of sight hits the scene centre.</p>
+      </details>
+    </div>
+
+    <div class="panel" id="p-examples" hidden>
+      <div class="ctl"><div class="lbl">Satellite</div><div class="seg" id="sat"></div></div>
+      <div class="ctl"><div class="lbl">Region (longitude presets)</div><div class="seg" id="reg"></div></div>
+      <div class="ctl"><div class="lbl">Look side</div><div class="seg" id="sides"><button type="button" data-k="1" aria-pressed="true">right</button><button type="button" data-k="-1" aria-pressed="true">left</button></div></div>
+      <div class="ctl"><div class="lbl">Pass</div><div class="seg" id="dirs"><button type="button" data-k="A" aria-pressed="true">ascending</button><button type="button" data-k="D" aria-pressed="true">descending</button></div></div>
+      <div class="ctl"><label for="lon">Longitude <b id="lonv"></b></label><input id="lon" type="range" min="-180" max="180" step="1" value="-55"></div>
+      <div class="ctl"><label for="lat">Latitude of the cut <b id="latv"></b></label><input id="lat" type="range" min="-30" max="30" step="0.5" value="5"></div>
+      <div class="ctl"><label for="al">Nominal off-nadir angle <b id="alv"></b></label><input id="al" type="range" min="10" max="50" step="0.1" value="34.3"></div>
+    </div>
+
+    <div class="ctl"><label for="yr">IGRF epoch <b id="yrv"></b></label><input id="yr" type="range" min="2005" max="2030" step="1" value="2015"></div>
+    <div class="ctl"><label for="hs">Phase-screen height <b id="hsv"></b></label><input id="hs" type="range" min="250" max="600" step="10" value="350"></div>
+    <div class="tgs"><label><input type="checkbox" id="t-lines" checked> field lines</label><label><input type="checkbox" id="t-epb" checked> bubble flux tubes</label></div>
+    <div class="scroll"><table id="tab"></table></div>
+    <p class="note" id="tab-note"></p>
+  </aside>
+</div>
+
+<section class="band">
+  <div class="cols">
+    <div>
+      <h2 id="chart-title">Regime versus look angle</h2>
+      <div class="fig" id="chart"><svg id="cs" role="img" aria-label="Fresnel scales crossed versus off-nadir angle"></svg></div>
+    </div>
+    <div>
+      <h2>The criterion</h2>
+      <p>A plasma bubble is elongated along B. Integrated along the line of sight u through the layer, it leaves in the phase screen a structure elongated along B projected along u: <i>b<sub>p</sub> = b − (b·z / u·z) u</i>.</p>
+      <p>Seen in the screen, a bubble is a set of parallel stripes along projected B. The narrowest ones that still modulate the ground signal are about one Fresnel scale wide, <i>r<sub>F</sub> = √(λ·d)</i>, with <i>d = |GP|·|SP| / |GS|</i> (about 210 m for ALOS-2, screen at 350 km).</p>
+      <p>A SAR pixel is not a snapshot. It is built from the echoes collected while the satellite flies a synthetic aperture of about 20 km. During that time, the ray from the satellite to that one pixel crosses the screen at a point that slides over <i>L<sub>s</sub> = (λ/D<sub>az</sub>)·|GP|</i>, about 10 km, parallel to the velocity (one magenta arrow per pixel below). <b>n counts how many stripes this sliding point crosses for a single pixel:</b> <i>n = L<sub>s</sub>·|sin ψ| / r<sub>F</sub></i>.</p>
+      <svg viewBox="0 0 520 262" width="100%" role="img" aria-label="Three neighbouring pixels: with small psi each ray stays in its own stripe and the image shows stripes; with large psi each ray crosses all stripes and the image is uniform" style="max-width:520px;display:block;margin:4px 0 14px">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b5179e"/></marker></defs>
+        <text x="20" y="20" font-size="17" fill="currentColor">phase screen</text><text x="280" y="20" font-size="17" fill="currentColor">phase screen</text>
+        <g fill="#0b4f8a" opacity=".22"><rect x="20" y="30" width="24" height="110"/><rect x="68" y="30" width="24" height="110"/><rect x="116" y="30" width="24" height="110"/><rect x="164" y="30" width="24" height="110"/><rect x="212" y="30" width="24" height="110"/>
+          <rect x="280" y="30" width="24" height="110"/><rect x="328" y="30" width="24" height="110"/><rect x="376" y="30" width="24" height="110"/><rect x="424" y="30" width="24" height="110"/><rect x="472" y="30" width="24" height="110"/></g>
+        <g stroke="#b5179e" stroke-width="2.6" marker-end="url(#ah)"><path d="M29 132L35 40"/><path d="M53 132L59 40"/><path d="M77 132L83 40"/><path d="M290 132L370 40"/><path d="M314 132L394 40"/><path d="M338 132L418 40"/></g>
+        <text x="20" y="166" font-size="17" fill="currentColor">image pixels</text><text x="280" y="166" font-size="17" fill="currentColor">image pixels</text>
+        <rect x="23" y="174" width="18" height="18" fill="#0b4f8a" opacity=".75"/><rect x="47" y="174" width="18" height="18" fill="#0b4f8a" opacity=".12"/><rect x="71" y="174" width="18" height="18" fill="#0b4f8a" opacity=".75"/>
+        <rect x="284" y="174" width="18" height="18" fill="#0b4f8a" opacity=".4"/><rect x="308" y="174" width="18" height="18" fill="#0b4f8a" opacity=".4"/><rect x="332" y="174" width="18" height="18" fill="#0b4f8a" opacity=".4"/>
+        <text x="20" y="222" font-size="17" fill="currentColor">small ψ: each ray stays</text><text x="20" y="242" font-size="17" fill="currentColor">in its own stripe</text><text x="20" y="260" font-size="17" fill="#0b4f8a">pixels differ → stripes</text>
+        <text x="280" y="222" font-size="17" fill="currentColor">large ψ: each ray</text><text x="280" y="242" font-size="17" fill="currentColor">crosses all stripes</text><text x="280" y="260" font-size="17" fill="#c1121f">pixels alike → blur</text>
+      </svg>
+      <p>This is why it can feel backwards. The stripes you see in a SAR image are differences <i>between neighbouring pixels</i>, not something one pixel sees over time. With n small (left), each pixel's ray stays in one stripe during its whole aperture, so each pixel carries the imprint of its own stripe: neighbours differ and the image shows stripes. With n large (right), every pixel's ray runs through all the stripes, every pixel gets the same average, and the stripes vanish; what is left is a smearing of the image along azimuth: blur. It is like a long-exposure photo of a striped wall: move the camera along the stripes and they stay sharp, move it across and they wash out. Simulations of a real ALOS-2 scene through a thin phase screen give sharp stripes up to n ≈ 2, fading stripes from 4 to 6, and none beyond 8; these are the colour thresholds (ψ ≈ 2.5°, 5° and 10° for ALOS-2).</p>
+      <p>ψ adds three terms: the orbit heading (about ±12° near the equator, Earth rotation included), the declination D, and the magnetic inclination seen obliquely, about sin I · tan θ, whose sign flips with the look side and with the magnetic hemisphere. Hence the asymmetry on either side of the magnetic equator (orange dashed line on the globe).</p>
+      <p class="note">Field: full IGRF-14 up to degree 13, linear between epochs (after 2025: predicted secular variation), on a spherical Earth of radius 6371 km (geocentric latitudes). Field lines traced numerically from the magnetic equator. Borders: Natural Earth 1:50m, simplified. A sketch, not a simulator: the criterion is purely geometric and says nothing about the S4 strength. ALOS-1 looks right only; its ascending passes (about 22:30) are at night, when bubbles exist, its descending passes (about 10:30) in daytime; for ALOS-2 the ascending passes are near midnight.</p>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/igrf_coeffs.js"></script>
+<script src="js/igrf.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

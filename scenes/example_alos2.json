@@ -1,0 +1,17 @@
+{
+  "name": "Example scene",
+  "satellite": "ALOS-2 PALSAR-2",
+  "date": "2015-01-01",
+  "center": { "lat": -4.0, "lon": -52.0 },
+  "pass": "ascending",
+  "look_side": "right",
+  "off_nadir_deg": 32.7,
+  "altitude_km": 628,
+  "orbit_inclination_deg": 97.92,
+  "wavelength_m": 0.236,
+  "antenna_azimuth_m": 9.9,
+  "size_px": { "azimuth": 12500, "range": 10000 },
+  "spacing_m": { "azimuth": 4.0, "slant_range": 2.9 },
+  "screen_height_km": 350,
+  "source": "Illustrative values, not a real acquisition: an ALOS-2 stripmap-like night ascending pass, right-looking, over the Amazon basin."
+}

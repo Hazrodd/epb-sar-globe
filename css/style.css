@@ -1,0 +1,58 @@
+/* VOICE: scientific plate, quiet and precise.
+   IDEA: a geomagnetic atlas plate: globe and field lines, SAR swaths painted on it.
+   PICTURE: rotatable 3D globe, IGRF field, satellite passes, swaths coloured stripes (prussian) -> blur (carmine).
+   COLOUR and TYPE: white, ink #10131a, prussian #0b4f8a = stripes, carmine #c1121f = blur, magenta = chosen scene; Literata.
+   LAYOUT: large globe left, mode switch + controls + table right; below, the curve vs look angle and the physics. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mute:light-dark(#5b6170,#9aa1ae);--line:light-dark(#e3e6ec,#262b35);--panel:light-dark(#f6f7f9,#161a21);--pr:#0b4f8a;--ca:#c1121f;--sc:#b5179e;--prl:light-dark(#0b4f8a,#6fa8dc);--cal:light-dark(#c1121f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
+h1{font-weight:600;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:26ch}
+h2{font-weight:600;font-size:22px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+code{font-size:14px;overflow-wrap:anywhere}
+.lead{color:var(--mute);font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(16px,2vw,28px);padding:0 max(4vw,16px)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:clamp(420px,72vh,780px);border-radius:10px;overflow:hidden;background:var(--panel);touch-action:none}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab{position:absolute;transform:translate(-50%,-130%);font-size:13px;font-weight:600;padding:2px 7px;border-radius:5px;background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+.lab.geo{font-weight:400;color:var(--mute);border:0;background:none}
+.lab.sc{background:var(--sc);color:#fff;border-color:var(--sc)}
+.cbar{position:absolute;left:12px;bottom:12px;right:12px;max-width:340px;font-size:13px;background:color-mix(in srgb,var(--bg) 88%,transparent);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.cbar .g{height:10px;border-radius:3px;background:linear-gradient(90deg,#0b4f8a 0%,#6fa3d1 33.3%,#e4d9e3 66.7%,#c1121f 100%);margin:4px 0}
+.cbar .t{display:flex;justify-content:space-between;color:var(--mute)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--mute)}
+.keys span{white-space:nowrap}.keys i{display:inline-block;width:18px;margin-right:5px;vertical-align:middle}
+.hint{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute)}
+aside{display:flex;flex-direction:column;gap:14px}
+.ctl>label,.ctl>.lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--pr)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.tg{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink);border-radius:10px;overflow:hidden}
+.mode button{font:inherit;font-weight:600;min-height:46px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.tg:focus-within{outline:2px solid var(--prl);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel[hidden]{display:none}
+.tgs{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.tgs label{display:flex;align-items:center;gap:6px;min-height:36px}
+textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
+.err{color:var(--cal);font-size:14px;margin:0}.err:empty{display:none}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr.sc td:first-child{color:var(--sc);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;color:#fff;font-size:13px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}}
