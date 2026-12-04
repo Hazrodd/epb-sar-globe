@@ -1,5 +1,7 @@
 # Stripes or blur — SAR scintillation geometry on a 3D globe
 
+**Live page: <https://hazrodd.github.io/epb-sar-globe/>**
+
 An interactive globe that shows, for a spaceborne SAR, whether ionospheric scintillation from equatorial plasma bubbles (EPBs) should appear as **stripes** or as **azimuth blur** in the focused image. The answer depends on one angle: the angle ψ between the geomagnetic field B, projected along the radar line of sight, and the satellite track.
 
 The page has two exclusive modes:
@@ -94,3 +96,7 @@ The satellite is put on a circular orbit, Earth rotation included; Newton iterat
 - Field model: IGRF-14, International Association of Geomagnetism and Aeronomy (IAGA), <https://doi.org/10.5281/zenodo.14012302>.
 - Land and borders: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - 3D rendering: [three.js](https://threejs.org/) r128 (MIT), loaded from jsDelivr.
+
+## Licence
+
+Code: MIT, see [LICENSE](LICENSE). The IGRF coefficients and Natural Earth data keep their own terms (see above).
